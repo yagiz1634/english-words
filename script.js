@@ -1,446 +1,288 @@
-:root {
-    --bg-color: #0f172a;
-    --card-bg: #1e293b;
-    --text-color: #f8fafc;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --success: #10b981;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --highlight-en: #38bdf8;
-    --highlight-tr: #fbbf24;
-}
+let aktifMod = 'normal'; // 'normal' veya 'wrong'
+let siradakiKelime = null;
+let secenekler = [];
+let seciliSeviyeler = new Set(['A1', 'A2', 'B1', 'B2']);
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
+let yalnisKelimeler = JSON.parse(localStorage.getItem('yalnisKelimeler')) || [];
+let dogruKelimeler = JSON.parse(localStorage.getItem('dogruKelimeler')) || [];
+let dogruSayisi = parseInt(localStorage.getItem('dogruSayisi')) || 0;
 
-body {
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-}
+window.onload = () => {
+    guncelleSayaclar();
+    yeniSoruUret();
+};
 
-.container {
-    width: 100%;
-    max-width: 600px;
-    background-color: var(--card-bg);
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-}
+// Ekrandaki sayaçları günceller
+function guncelleSayaclar() {
+    const wrongCountEl = document.getElementById('wrong-count');
+    const correctCountEl = document.getElementById('correct-count');
 
-/* Üst Bar */
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-    border-bottom: 1px solid #334155;
-    padding-bottom: 14px;
-}
-
-.mode-btn {
-    background: none;
-    border: 2px solid #334155;
-    color: var(--text-color);
-    padding: 8px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.9rem;
-    transition: all 0.2s;
-}
-
-.mode-btn.active {
-    border-color: var(--primary);
-    background-color: rgba(59, 130, 246, 0.12);
-    color: var(--primary);
-}
-
-.mode-btn.wrong-mode.active {
-    border-color: var(--warning);
-    background-color: rgba(245, 158, 11, 0.12);
-    color: var(--warning);
-}
-
-/* Tıklanabilir Doğru Sayacı */
-.correct-badge-btn {
-    font-size: 0.95rem;
-    font-weight: bold;
-    color: var(--success);
-    background: #0f172a;
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid #334155;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.correct-badge-btn:hover {
-    border-color: var(--success);
-    background: rgba(16, 185, 129, 0.1);
-    transform: translateY(-1px);
-}
-
-/* Seviye Seçim Çubuğu */
-.level-filter-bar {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.level-chip {
-    flex: 1;
-    max-width: 80px;
-    background-color: #0f172a;
-    color: #94a3b8;
-    border: 1px solid #334155;
-    padding: 6px 0;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.level-chip:hover {
-    border-color: #60a5fa;
-    color: #f8fafc;
-}
-
-.level-chip.active {
-    background-color: rgba(59, 130, 246, 0.2);
-    border-color: var(--primary);
-    color: #60a5fa;
-}
-
-/* Soru Kutusu */
-.question-box {
-    text-align: center;
-    margin: 18px 0 22px;
-    position: relative;
-}
-
-.badge {
-    background-color: #334155;
-    color: #38bdf8;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: bold;
-    text-transform: uppercase;
-}
-
-.word-title {
-    font-size: 2.5rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin-top: 10px;
-    color: #60a5fa;
-    word-break: break-word;
-}
-
-/* Örnek Cümle Kutusu */
-.example-box {
-    margin-top: 14px;
-    background-color: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 12px 16px;
-    text-align: center;
-}
-
-.example-en {
-    font-size: 1rem;
-    line-height: 1.5;
-    color: #cbd5e1;
-}
-
-.example-tr {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px dashed #334155;
-    font-size: 0.94rem;
-    line-height: 1.45;
-    color: #cbd5e1;
-}
-
-/* Cümle İçindeki Renkli Vurgular (Beyaz Değil) */
-.word-highlight-en {
-    color: var(--highlight-en);
-    font-weight: 700;
-}
-
-.word-highlight-tr {
-    color: var(--highlight-tr);
-    font-weight: 700;
-}
-
-/* Seçenekler Grid */
-.options-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 22px;
-}
-
-.option-btn {
-    background-color: #334155;
-    color: var(--text-color);
-    border: none;
-    padding: 15px 14px;
-    border-radius: 12px;
-    font-size: 1.05rem;
-    cursor: pointer;
-    transition: transform 0.1s, background-color 0.2s;
-}
-
-.option-btn:hover:not(:disabled) {
-    background-color: #475569;
-    transform: translateY(-2px);
-}
-
-.option-btn:disabled {
-    cursor: not-allowed;
-    opacity: 0.85;
-}
-
-/* 5. Seçenek: Bilmiyorum Butonu */
-.option-btn.idk-btn {
-    grid-column: 1 / -1;
-    background-color: transparent;
-    border: 1.5px dashed #475569;
-    color: #94a3b8;
-    font-size: 0.95rem;
-    padding: 12px;
-    margin-top: 2px;
-}
-
-.option-btn.idk-btn:hover:not(:disabled) {
-    background-color: rgba(148, 163, 184, 0.1);
-    border-color: #94a3b8;
-    color: #f8fafc;
-}
-
-.option-btn.correct {
-    background-color: var(--success) !important;
-    border-color: var(--success) !important;
-    color: white;
-    font-weight: bold;
-}
-
-.option-btn.wrong {
-    background-color: var(--danger) !important;
-    border-color: var(--danger) !important;
-    color: white;
-}
-
-/* Geri Bildirim ve Alt Butonlar */
-.feedback-area {
-    text-align: center;
-    min-height: 55px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.status-text {
-    font-size: 1.1rem;
-    font-weight: bold;
-    margin-bottom: 12px;
-}
-
-.next-btn {
-    background-color: var(--primary);
-    color: white;
-    border: none;
-    padding: 12px 28px;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    display: none;
-    width: 100%;
-    max-width: 280px;
-}
-
-.next-btn:hover {
-    background-color: var(--primary-hover);
-}
-
-.warning-btn {
-    background-color: var(--warning);
-    margin-top: 10px;
-}
-
-/* Doğru Kelimeler Modal Penceresi */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.85);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 1000;
-}
-
-.modal-box {
-    background: var(--card-bg);
-    border: 1px solid #334155;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 480px;
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #334155;
-}
-
-.modal-header h3 {
-    font-size: 1.05rem;
-    color: var(--success);
-}
-
-.modal-close-btn {
-    background: #334155;
-    border: none;
-    color: #f8fafc;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.modal-search {
-    width: 100%;
-    background: #0f172a;
-    border: 1px solid #334155;
-    color: #f8fafc;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    margin-bottom: 12px;
-    outline: none;
-}
-
-.modal-search:focus {
-    border-color: var(--primary);
-}
-
-.correct-list-container {
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-right: 4px;
-}
-
-.correct-word-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #0f172a;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid #1e293b;
-}
-
-.cw-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.cw-en {
-    font-weight: 700;
-    color: #60a5fa;
-    font-size: 1rem;
-}
-
-.cw-tr {
-    color: #cbd5e1;
-    font-size: 0.88rem;
-}
-
-.cw-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.cw-level {
-    font-size: 0.72rem;
-    background: #1e293b;
-    color: #38bdf8;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-weight: bold;
-}
-
-.cw-remove-btn {
-    background: transparent;
-    border: none;
-    color: #64748b;
-    cursor: pointer;
-    font-size: 0.9rem;
-    padding: 4px;
-}
-
-.cw-remove-btn:hover {
-    color: var(--danger);
-}
-
-.empty-list-msg {
-    text-align: center;
-    color: #94a3b8;
-    font-size: 0.9rem;
-    padding: 24px 0;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* Mobil Uyum */
-@media (max-width: 480px) {
-    .options-grid {
-        grid-template-columns: 1fr;
+    if (wrongCountEl) wrongCountEl.innerText = yalnisKelimeler.length;
+    if (correctCountEl) {
+        const gosterilecekDogru = Math.max(dogruSayisi, dogruKelimeler.length);
+        correctCountEl.innerText = gosterilecekDogru;
     }
-    .word-title {
-        font-size: 2.2rem;
+}
+
+// Seviye çiplerine tıklandığında çoklu seçim yapar
+function toggleLevel(level, btnElement) {
+    if (seciliSeviyeler.has(level)) {
+        if (seciliSeviyeler.size === 1) {
+            return;
+        }
+        seciliSeviyeler.delete(level);
+        btnElement.classList.remove('active');
+    } else {
+        seciliSeviyeler.add(level);
+        btnElement.classList.add('active');
     }
-    .example-en {
-        font-size: 0.94rem;
+    yeniSoruUret();
+}
+
+// Modlar arası (Normal / Yanlış Yapılanlar) geçişi sağlar
+function setMode(mod) {
+    if (mod === 'wrong' && yalnisKelimeler.length === 0) {
+        alert("Henüz yanlış yaptığın veya bilmediğin bir kelime yok!");
+        return;
     }
-    .example-tr {
-        font-size: 0.88rem;
+    aktifMod = mod;
+    document.getElementById('btn-normal').classList.toggle('active', mod === 'normal');
+    document.getElementById('btn-wrong').classList.toggle('active', mod === 'wrong');
+    yeniSoruUret();
+}
+
+// Aktif mod ve seçili seviyelere göre kelime havuzunu filtreler
+function getFiltreliHavuz() {
+    let temelHavuz = aktifMod === 'normal' ? kelimeHavuzu : yalnisKelimeler;
+
+    let filtreli = temelHavuz.filter(k => {
+        const seviye = (k.level || "A1").toUpperCase();
+        return seciliSeviyeler.has(seviye);
+    });
+
+    return filtreli.length > 0 ? filtreli : temelHavuz;
+}
+
+// Her kelime için İngilizce örnek cümle ve Türkçe çevirisi üretir
+function ornekCumleOlustur(kelime) {
+    const enWord = kelime.en;
+    const ilkAnlam = kelime.tr.split(',')[0].trim();
+
+    const ingilizceCumle = `We often use "${enWord}" in daily conversation.`;
+    const turkceCumle = `Günlük konuşmada "${ilkAnlam}" ifadesini sıkça kullanırız.`;
+
+    const highlightedEn = ingilizceCumle.replace(
+        `"${enWord}"`,
+        `<span class="word-highlight-en">"${enWord}"</span>`
+    );
+
+    const highlightedTr = turkceCumle.replace(
+        `"${ilkAnlam}"`,
+        `<span class="word-highlight-tr">"${ilkAnlam}"</span>`
+    );
+
+    return { highlightedEn, highlightedTr };
+}
+
+// Yeni soru üretir ve ekrana basar
+function yeniSoruUret() {
+    const statusText = document.getElementById('status-text');
+    const nextBtn = document.getElementById('next-btn');
+    const deleteBtn = document.getElementById('delete-btn');
+    const exampleEnEl = document.getElementById('example-en');
+    const exampleTrEl = document.getElementById('example-tr');
+
+    if (statusText) statusText.innerText = "";
+    if (nextBtn) nextBtn.style.display = "none";
+    if (deleteBtn) deleteBtn.style.display = "none";
+    if (exampleTrEl) exampleTrEl.classList.add('hidden');
+
+    let havuz = getFiltreliHavuz();
+
+    if (havuz.length === 0 && aktifMod === 'wrong') {
+        alert("Harika! Yanlış listendeki tüm kelimeleri tamamladın!");
+        setMode('normal');
+        return;
     }
+
+    const rastgeleIndex = Math.floor(Math.random() * havuz.length);
+    siradakiKelime = havuz[rastgeleIndex];
+
+    const wordDisplay = document.getElementById('word-display');
+    const levelBadge = document.getElementById('level-badge');
+    if (wordDisplay) wordDisplay.innerText = siradakiKelime.en;
+    if (levelBadge) levelBadge.innerText = siradakiKelime.level || "A1";
+
+    const { highlightedEn, highlightedTr } = ornekCumleOlustur(siradakiKelime);
+    if (exampleEnEl) exampleEnEl.innerHTML = highlightedEn;
+    if (exampleTrEl) exampleTrEl.innerHTML = highlightedTr;
+
+    // Çeldirici 3 yanlış şıkkı mümkünse seçili seviyelerden seç
+    let ayniSeviyeHavuz = kelimeHavuzu.filter(k =>
+        k.en !== siradakiKelime.en && seciliSeviyeler.has((k.level || "A1").toUpperCase())
+    );
+    let digerKelimeler = ayniSeviyeHavuz.length >= 3
+        ? ayniSeviyeHavuz
+        : kelimeHavuzu.filter(k => k.en !== siradakiKelime.en);
+
+    digerKelimeler = karistir(digerKelimeler).slice(0, 3);
+    secenekler = karistir([siradakiKelime, ...digerKelimeler]);
+
+    const container = document.getElementById('options-container');
+    if (container) {
+        container.innerHTML = "";
+
+        // 4 Normal Seçenek
+        secenekler.forEach(kelime => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = kelime.tr;
+            btn.onclick = () => cevabiKontrolEt(btn, kelime, false);
+            container.appendChild(btn);
+        });
+
+        // 5. Seçenek: Bilmiyorum
+        const idkBtn = document.createElement('button');
+        idkBtn.className = 'option-btn idk-btn';
+        idkBtn.innerText = "🤷 Bilmiyorum";
+        idkBtn.onclick = () => cevabiKontrolEt(idkBtn, null, true);
+        container.appendChild(idkBtn);
+    }
+}
+
+// Seçilen şıkkı veya "Bilmiyorum" durumunu kontrol eder
+function cevabiKontrolEt(secilenBtn, secilenKelime, bilmiyorumMu) {
+    const tumButonlar = document.querySelectorAll('.option-btn');
+    tumButonlar.forEach(btn => btn.disabled = true);
+
+    const statusText = document.getElementById('status-text');
+    const nextBtn = document.getElementById('next-btn');
+    const deleteBtn = document.getElementById('delete-btn');
+    const exampleTrEl = document.getElementById('example-tr');
+
+    // Doğru veya yanlış fark etmeksizin örnek cümlenin Türkçesini aç
+    if (exampleTrEl) exampleTrEl.classList.remove('hidden');
+
+    if (!bilmiyorumMu && secilenKelime.en === siradakiKelime.en) {
+        secilenBtn.classList.add('correct');
+        if (statusText) {
+            statusText.innerText = "🎉 Doğru!";
+            statusText.style.color = "var(--success)";
+        }
+
+        dogruSayisi++;
+        localStorage.setItem('dogruSayisi', dogruSayisi);
+
+        if (!dogruKelimeler.some(k => k.en === siradakiKelime.en)) {
+            dogruKelimeler.unshift(siradakiKelime);
+            localStorage.setItem('dogruKelimeler', JSON.stringify(dogruKelimeler));
+        }
+
+        guncelleSayaclar();
+    } else {
+        secilenBtn.classList.add('wrong');
+        if (statusText) {
+            statusText.innerText = bilmiyorumMu
+                ? "💡 Doğrusu: " + siradakiKelime.tr
+                : "❌ Yanlış! Doğrusu: " + siradakiKelime.tr;
+            statusText.style.color = bilmiyorumMu ? "#94a3b8" : "var(--danger)";
+        }
+
+        tumButonlar.forEach(btn => {
+            if (btn.innerText === siradakiKelime.tr) {
+                btn.classList.add('correct');
+            }
+        });
+
+        if (!yalnisKelimeler.some(k => k.en === siradakiKelime.en)) {
+            yalnisKelimeler.push(siradakiKelime);
+            localStorage.setItem('yalnisKelimeler', JSON.stringify(yalnisKelimeler));
+            guncelleSayaclar();
+        }
+    }
+
+    if (nextBtn) nextBtn.style.display = "inline-block";
+
+    if (aktifMod === 'wrong' && deleteBtn) {
+        deleteBtn.style.display = "inline-block";
+    }
+}
+
+// --- Doğru Kelimeler Modal Fonksiyonları ---
+function openCorrectModal() {
+    document.getElementById('correct-search').value = "";
+    renderCorrectList();
+    document.getElementById('correct-modal').classList.remove('hidden');
+}
+
+function closeCorrectModal() {
+    document.getElementById('correct-modal').classList.add('hidden');
+}
+
+function closeCorrectModalOnOutside(event) {
+    if (event.target.id === 'correct-modal') {
+        closeCorrectModal();
+    }
+}
+
+function renderCorrectList() {
+    const listContainer = document.getElementById('correct-words-list');
+    const totalEl = document.getElementById('modal-correct-total');
+    const arama = document.getElementById('correct-search').value.toLowerCase().trim();
+
+    if (totalEl) totalEl.innerText = dogruKelimeler.length;
+    listContainer.innerHTML = "";
+
+    const filtreliListe = dogruKelimeler.filter(k =>
+        k.en.toLowerCase().includes(arama) || k.tr.toLowerCase().includes(arama)
+    );
+
+    if (filtreliListe.length === 0) {
+        listContainer.innerHTML = `<div class="empty-list-msg">Henüz listelenecek doğru kelime yok.</div>`;
+        return;
+    }
+
+    filtreliListe.forEach(kelime => {
+        const row = document.createElement('div');
+        row.className = 'correct-word-row';
+        row.innerHTML = `
+            <div class="cw-info">
+                <span class="cw-en">${kelime.en}</span>
+                <span class="cw-tr">${kelime.tr}</span>
+            </div>
+            <div class="cw-meta">
+                <span class="cw-level">${kelime.level || 'A1'}</span>
+                <button class="cw-remove-btn" title="Listeden çıkar" onclick="dogruListesindenSil('${kelime.en.replace(/'/g, "\\'")}')">🗑️</button>
+            </div>
+        `;
+        listContainer.appendChild(row);
+    });
+}
+
+function dogruListesindenSil(enKelime) {
+    dogruKelimeler = dogruKelimeler.filter(k => k.en !== enKelime);
+    localStorage.setItem('dogruKelimeler', JSON.stringify(dogruKelimeler));
+    guncelleSayaclar();
+    renderCorrectList();
+}
+
+function kelimeyiEzberledim() {
+    yalnisKelimeler = yalnisKelimeler.filter(k => k.en !== siradakiKelime.en);
+    localStorage.setItem('yalnisKelimeler', JSON.stringify(yalnisKelimeler));
+    guncelleSayaclar();
+    yeniSoruUret();
+}
+
+function nextQuestion() {
+    yeniSoruUret();
+}
+
+function karistir(array) {
+    let currentIndex = array.length, randomIndex;
+    while (currentIndex !== 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+    }
+    return array;
 }
