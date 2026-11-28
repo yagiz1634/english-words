@@ -1977,7 +1977,7 @@ const kelimeHavuzu = [
   { en: "Point", tr: "Önemine işaret etmek", level: "B1" }, //[cite: 2]
   { en: "Poison", tr: "Zehir, zehirlemek", level: "B1" }, //[cite: 2]
   { en: "Poisonous", tr: "Zehirli", level: "B1" }, //[cite: 2]
-  { en: "Policy", tr: "Polis", level: "B1" }, //[cite: 2]
+  { en: "Policy", tr: "Politika", level: "B1" }, //[cite: 2]
   { en: "Political", tr: "Siyasi", level: "B1" }, //[cite: 2]
   { en: "Politician", tr: "Siyasetçi", level: "B1" }, //[cite: 2]
   { en: "Politics", tr: "Siyaset", level: "B1" }, //[cite: 2]
@@ -2334,7 +2334,7 @@ const kelimeHavuzu = [
   { en: "Cable", tr: "Telefon-elektrik kablosu", level: "B2" },
   { en: "Calculate", tr: "Hesaplamak", level: "B2" },
   { en: "Cancel", tr: "İptal etmek, damgalamak", level: "B2" },
-  { en: "Cancer", tr: "Kanser (Allah muhafaza)", level: "B2" },
+  { en: "Cancer", tr: "Kanser", level: "B2" },
   { en: "Capable", tr: "Yeterli, güçlü, muktedir", level: "B2" },
   { en: "Capacity", tr: "Kapasite", level: "B2" },
   { en: "Capture", tr: "Ele geçirmek, esir etmek", level: "B2" },
