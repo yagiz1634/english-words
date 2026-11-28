@@ -9,32 +9,64 @@
 <body>
 
 <div class="container">
-    <div class="header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+    <!-- Üst Mod ve İstatistik Barı -->
+    <div class="header">
         <button id="btn-normal" class="mode-btn active" onclick="setMode('normal')">Normal Test</button>
-        
-        <div style="font-size: 1rem; font-weight: bold; color: var(--success); background: #0f172a; padding: 8px 16px; border-radius: 8px; border: 1px solid #334155;">
+
+        <button id="btn-correct-list" class="correct-badge-btn" onclick="openCorrectModal()" title="Doğru bildiğin kelimeleri gör">
             ✔ Doğru: <span id="correct-count">0</span>
-        </div>
+        </button>
 
         <button id="btn-wrong" class="mode-btn wrong-mode" onclick="setMode('wrong')">
             Yanlış Yapılanlar (<span id="wrong-count">0</span>)
         </button>
     </div>
 
+    <!-- Seviye Seçim Çubuğu (Çoklu Seçim) -->
+    <div class="level-filter-bar" id="level-filter-bar">
+        <button class="level-chip active" data-level="A1" onclick="toggleLevel('A1', this)">A1</button>
+        <button class="level-chip active" data-level="A2" onclick="toggleLevel('A2', this)">A2</button>
+        <button class="level-chip active" data-level="B1" onclick="toggleLevel('B1', this)">B1</button>
+        <button class="level-chip active" data-level="B2" onclick="toggleLevel('B2', this)">B2</button>
+    </div>
+
+    <!-- Ana Oyun Alanı -->
     <div id="game-area">
         <div class="question-box">
             <span id="level-badge" class="badge">A1</span>
             <div id="word-display" class="word-title">Yükleniyor...</div>
+
+            <!-- Kelime Altı Örnek Cümle Alanı -->
+            <div id="example-box" class="example-box">
+                <div id="example-en" class="example-en"></div>
+                <div id="example-tr" class="example-tr hidden"></div>
+            </div>
         </div>
 
         <div class="options-grid" id="options-container">
-            <!-- Seçenekler script.js tarafından buraya dinamik eklenecek -->
+            <!-- Seçenekler script.js tarafından dinamik eklenecek -->
         </div>
 
         <div class="feedback-area">
             <div id="status-text" class="status-text"></div>
             <button id="next-btn" class="next-btn" onclick="nextQuestion()">Yeni Soru ➔</button>
-            <button id="delete-btn" class="next-btn" style="background-color: var(--warning); margin-top: 10px; display: none;" onclick="kelimeyiEzberledim()">🧠 Ezberledim (Listeden Sil)</button>
+            <button id="delete-btn" class="next-btn warning-btn" onclick="kelimeyiEzberledim()">🧠 Ezberledim (Listeden Sil)</button>
+        </div>
+    </div>
+</div>
+
+<!-- Doğru Yapılan Kelimeler Açılır Penceresi (Modal) -->
+<div id="correct-modal" class="modal-overlay hidden" onclick="closeCorrectModalOnOutside(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>✔ Doğru Bilinen Kelimeler (<span id="modal-correct-total">0</span>)</h3>
+            <button class="modal-close-btn" onclick="closeCorrectModal()">✕</button>
+        </div>
+
+        <input type="text" id="correct-search" class="modal-search" placeholder="Kelime veya anlam ara..." oninput="renderCorrectList()">
+
+        <div id="correct-words-list" class="correct-list-container">
+            <!-- Doğru kelimeler buraya listelenecek -->
         </div>
     </div>
 </div>
